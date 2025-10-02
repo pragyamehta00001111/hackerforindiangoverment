@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dual Edge: AI for Automated Penetration Testing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Cyberpunk Neutrals (Deep Blue, Slate Gray, Amber accents) -->
+    <!-- Application Structure Plan: Reworked into a TABBED INTERFACE (SPA multi-view). The sticky navigation now acts as functional tabs, hiding all content sections except the active one. This improves focus and allows immediate access to distinct content areas (Roadmap, Resources, Costs) without scrolling. Key sections are encapsulated and toggled via JavaScript. -->
+    <!-- Visualization & Content Choices: 1. Report Info: Total Project Cost Breakdown. Viz: Doughnut Chart. 2. Report Info: Attack Chain. Viz: HTML/CSS Diagram. 3. Phase 1 Skills: Clickable/Collapsible List for short learning notes. 4. NEW DETAIL: Added Milestones/Deliverables to all phases and Core Learning Objectives to the Resources tab. CONFIRMED NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .tab-button {
+            transition: color 0.3s, border-bottom-color 0.3s, background-color 0.3s;
+            cursor: pointer;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+        }
+        .tab-button.active {
+            color: #f59e0b;
+            border-bottom-color: #f59e0b;
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+        /* Style for the Poster Link to make it look distinct */
+        .poster-link {
+            background-color: #f59e0b;
+            color: #111827; 
+            border-bottom: 3px solid transparent; 
+            padding: 0.75rem 1.5rem; 
+            font-weight: 600;
+            transition: background-color 0.3s, opacity 0.3s;
+        }
+        .poster-link:hover {
+            background-color: #d97706;
+            opacity: 0.9;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .phase-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .phase-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .flowchart-step {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+        .flowchart-step.highlight {
+            background-color: #f59e0b;
+            color: #111827;
+            border-color: #d97706;
+        }
+        .skill-item {
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .skill-item:hover {
+            background-color: #e2e8f0;
+            border-left-color: #f59e0b;
+        }
+        /* Tab Content Fade-in Animation */
+        .tab-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0.5; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Modern H1 Shadow */
+        #title h1 {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <header class="bg-gradient-to-r from-slate-900 to-slate-800 text-white sticky top-0 z-50 shadow-2xl">
+        <nav class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center flex-wrap">
+                <div class="text-xl font-extrabold text-amber-400 py-2">THE DUAL EDGE | AI ROADMAP</div>
+                <!-- Tab Buttons -->
+                <div class="flex space-x-2 md:space-x-4 text-sm md:text-base py-2">
+                    <button data-tab="goal-tab" class="tab-button active" onclick="showTab('goal-tab')">Overview</button>
+                    <button data-tab="roadmap-tab" class="tab-button" onclick="showTab('roadmap-tab')">Roadmap Phases</button>
+                    <button data-tab="resources-tab" class="tab-button" onclick="showTab('resources-tab')">Resources</button>
+                    <button data-tab="costs-tab" class="tab-button" onclick="showTab('costs-tab')">Investment</button>
+                    <button data-tab="future-tab" class="tab-button" onclick="showTab('future-tab')">Future Scope</button>
+                    <!-- NEW POSTER LINK -->
+                    <a href="ai_roadmap_poster.html" target="_blank" 
+                       class="poster-link flex items-center justify-center transition duration-150 ease-in-out text-sm md:text-base">
+                        Poster View
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="title" class="text-center mb-10">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-4">AI for Automated Penetration Testing</h1>
+            <p class="text-xl text-slate-600 mb-6 font-medium">A Technical Roadmap for Ethical Offensive AI Development</p>
+            <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-4 rounded-md max-w-3xl mx-auto text-left shadow-lg">
+                <p class="font-bold flex items-center">
+                    <span class="text-2xl mr-2">⚠️</span> Ethical Mandate
+                </p>
+                <p class="text-sm md:text-base">All development and testing outlined in this roadmap must be conducted exclusively in controlled, legal, and authorized virtual lab environments.</p>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB CONTENT CONTAINER 1: OVERVIEW & GOAL -->
+        <!-- ============================================== -->
+        <div id="goal-tab" class="tab-content">
+            <section id="goal">
+                <h2 class="text-3xl font-bold text-center mb-8">Goal: Efficiency & Evasion</h2>
+                <div class="bg-white p-8 rounded-xl shadow-xl">
+                    <p class="text-center text-slate-600 mb-8 max-w-4xl mx-auto">The primary mission is to leverage AI to automate the most repetitive and predictable stages of the attack chain, drastically improving the speed and sophistication of ethical security assessments.</p>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="font-semibold text-2xl mb-4 text-slate-800 border-b pb-2">AI's Role in the Attack Chain</h3>
+                            <div id="attack-chain" class="flex flex-col sm:flex-row justify-center items-stretch text-center font-medium">
+                                <div data-step="1" class="flowchart-step border-2 border-slate-300 p-4 flex-1 m-1 rounded-lg flex items-center justify-center text-sm md:text-base">Reconnaissance</div>
+                                <div class="text-2xl text-slate-400 self-center mx-2 hidden sm:block">&rarr;</div>
+                                <div data-step="2" class="flowchart-step border-2 border-slate-300 p-4 flex-1 m-1 rounded-lg flex items-center justify-center text-sm md:text-base">Vulnerability Analysis</div>
+                                <div class="text-2xl text-slate-400 self-center mx-2 hidden sm:block">&rarr;</div>
+                                <div data-step="3" class="flowchart-step border-2 border-slate-300 p-4 flex-1 m-1 rounded-lg flex items-center justify-center text-sm md:text-base">Payload Generation</div>
+                            </div>
+                            <div id="ai-role-details" class="mt-4 p-4 bg-slate-100 rounded-md min-h-[90px] flex items-center text-slate-700 shadow-inner">
+                                <span class="font-semibold">Context:</span> Hover over a step above to see the AI's mission in that stage.
+                            </div>
+                        </div>
+                        <div class="text-center p-8 bg-amber-50 rounded-lg shadow-md">
+                            <p class="text-lg text-amber-800 font-semibold">Performance Target</p>
+                            <p class="text-6xl font-bold text-amber-600 my-2">70%</p>
+                            <p class="text-lg text-amber-800">Reduction in time spent on initial scanning and vulnerability discovery.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB CONTENT CONTAINER 2: ROADMAP PHASES -->
+        <!-- ============================================== -->
+        <div id="roadmap-tab" class="tab-content hidden">
+            <h2 class="text-3xl font-bold text-center mb-8">Technical Roadmap: Four Phases</h2>
+
+            <!-- Phase 1 -->
+            <div id="phase1" class="mb-12">
+                <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="bg-amber-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 font-extrabold">1</span>Phase 1: Foundations & Lab Setup <span class="text-sm font-medium text-slate-500 ml-4">(Months 1-3)</span></h3>
+                <div class="bg-white p-6 rounded-xl shadow-xl grid lg:grid-cols-4 gap-6">
+                    <!-- Skills Focus - Now interactive -->
+                    <div class="bg-slate-100 p-4 rounded-md col-span-2 border border-slate-200">
+                        <h4 class="font-semibold mb-2 flex items-center text-lg">
+                            <span class="mr-2">💡</span> Skills Focus: Click to view details
+                        </h4>
+                        <div class="space-y-2">
+                            <div data-skill="code" class="skill-item p-2 rounded-md">
+                                <strong>Core Programming:</strong> Python (OOP, Async)
+                                <div id="detail-code" class="skill-detail mt-2 p-2 bg-slate-200 rounded-md text-sm hidden">
+                                    <p class="font-bold text-slate-700">Short Note:</p>
+                                    <p>Master Python's **OOP** for clean code. Learn **Async** for high-speed network scanning. Essential modules: `requests`, `socket`.</p>
+                                </div>
+                            </div>
+                            <div data-skill="security" class="skill-item p-2 rounded-md">
+                                <strong>Security:</strong> OWASP Top 10, Nmap
+                                <div id="detail-security" class="skill-detail mt-2 p-2 bg-slate-200 rounded-md text-sm hidden">
+                                    <p class="font-bold text-slate-700">Short Note:</p>
+                                    <p>Understand how common flaws work (SQLi, XSS). Proficiency in **Linux** and key tools like **Nmap** (scanning) is mandatory.</p>
+                                </div>
+                            </div>
+                            <div data-skill="ml" class="skill-item p-2 rounded-md">
+                                <strong>ML Basics:</strong> NumPy, Pandas, Scikit-learn
+                                <div id="detail-ml" class="skill-detail mt-2 p-2 bg-slate-200 rounded-md text-sm hidden">
+                                    <p class="font-bold text-slate-700">Short Note:</p>
+                                    <p>Grasp **Linear Algebra** fundamentals. Use **Pandas** for data prep. Implement simple **classification** models with Scikit-learn.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Lab Environment -->
+                    <div class="bg-slate-100 p-4 rounded-md border border-slate-200">
+                        <h4 class="font-semibold mb-2 flex items-center"><span class="mr-1">🔒</span> Lab Environment</h4>
+                        <ul class="list-disc list-inside text-slate-700 text-sm space-y-1">
+                            <li>Virtualization: VMWare/VirtualBox</li>
+                            <li>Targets: Kali Linux, Metasploitable, DVWA</li>
+                            <li>Control: Must have 100% control of all targets.</li>
+                        </ul>
+                    </div>
+                    <!-- Deliverables -->
+                    <div class="bg-amber-50 p-4 rounded-md border border-amber-200">
+                        <h4 class="font-semibold mb-2 flex items-center text-amber-800"><span class="mr-1">✅</span> Key Milestones</h4>
+                        <ul class="list-disc list-inside text-amber-900 text-sm space-y-1">
+                            <li>Lab Network Deployed (3 targets)</li>
+                              <li>First Python port scanner operational</li>
+                            <li>Basic ML model trained (Test data)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div id="phase2" class="mb-12">
+                 <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="bg-amber-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 font-extrabold">2</span>Phase 2: Data & Deep Learning <span class="text-sm font-medium text-slate-500 ml-4">(Months 4-6)</span></h3>
+                <div class="bg-white p-6 rounded-xl shadow-xl grid lg:grid-cols-4 gap-6">
+                     <div class="bg-slate-100 p-4 rounded-md col-span-2 border border-slate-200">
+                        <h4 class="font-semibold mb-2 flex items-center"><span class="mr-1">💾</span> The Data Challenge: Sourcing Fuel</h4>
+                        <p class="text-slate-600 text-sm mb-3">Focus is on specialized data: CVE metadata, lab attack logs, and a clean, large code corpus.</p>
+                        <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm">
+                            <li><strong>Tokenization:</strong> Breaking code/protocols into machine-readable units.</li>
+                            <li><strong>Embeddings:</strong> Converting tokens into high-dimensional vectors to capture semantic meaning (e.g., Word2Vec, FastText).</li>
+                            <li><strong>Normalization:</strong> Standardizing protocol fields and data formats.</li>
+                        </ul>
+                        <div class="mt-4 text-center font-semibold bg-amber-100 text-amber-900 p-2 rounded text-sm border border-amber-300">Target: 5,000+ Labeled Code Snippets Ready</div>
+                     </div>
+                     <div class="bg-slate-100 p-4 rounded-md border border-slate-200">
+                         <h4 class="font-semibold mb-2 flex items-center"><span class="mr-1">🧠</span> DL Frameworks</h4>
+                         <p class="text-slate-600 text-sm mb-3">Mastering the tools for building large-scale models.</p>
+                         <ul class="list-disc list-inside text-slate-700 space-y-1 text-sm">
+                            <li><strong>TensorFlow/PyTorch:</strong> Define computation graphs.</li>
+                            <li><strong>GPUs/TPUs:</strong> Optimize hardware usage (Crucial for cost control).</li>
+                            <li><strong>Hyperparameters:</strong> Fine-tune learning rates and batch sizes.</li>
+                         </ul>
+                     </div>
+                     <!-- Deliverables -->
+                     <div class="bg-amber-50 p-4 rounded-md border border-amber-200">
+                        <h4 class="font-semibold mb-2 flex items-center text-amber-800"><span class="mr-1">✅</span> Key Milestones</h4>
+                        <ul class="list-disc list-inside text-amber-900 text-sm space-y-1">
+                            <li>Code Tokenizer operational</li>
+                            <li>Data Embeddings generated</li>
+                            <li>GPU training environment set up</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div id="phase3" class="mb-12">
+                <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="bg-amber-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 font-extrabold">3</span>Phase 3: Core Model Development <span class="text-sm font-medium text-slate-500 ml-4">(Months 7-12)</span></h3>
+                 <p class="text-center text-slate-600 mb-6 max-w-4xl mx-auto">This phase is the heaviest, focusing on selecting and training the correct neural network **architecture** for Classification, Generation, and Sequential Decision Making.</p>
+                 <div class="grid md:grid-cols-4 gap-6">
+                    <div class="phase-card bg-white p-6 rounded-lg border-t-4 border-amber-500">
+                        <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="mr-1">🔍</span> Classifier</h4>
+                        <p class="text-slate-600 mb-2 text-sm"><strong>Goal:</strong> Identify security bugs in new code.</p>
+                        <p class="text-xs text-slate-800"><strong class="font-semibold">Arch:</strong> Transformer (RoBERTa).</p>
+                        <p class="text-xs text-slate-600 mt-2 italic">**Justification:** Captures **long-range dependencies** in complex code structures.</p>
+                    </div>
+                    <div class="phase-card bg-white p-6 rounded-lg border-t-4 border-amber-500">
+                        <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="mr-1">💥</span> Fuzzer</h4>
+                        <p class="text-slate-600 mb-2 text-sm"><strong>Goal:</strong> Generate malformed, evasive inputs.</p>
+                        <p class="text-xs text-slate-800"><strong class="font-semibold">Arch:</strong> GAN/RNN.</p>
+                        <p class="text-xs text-slate-600 mt-2 italic">**Justification:** Learns the **statistical distribution** of protocol packets for novelty.</p>
+                    </div>
+                    <div class="phase-card bg-white p-6 rounded-lg border-t-4 border-amber-500">
+                        <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="mr-1">🤖</span> Orchestrator</h4>
+                        <p class="text-slate-600 mb-2 text-sm"><strong>Goal:</strong> Learn the most efficient multi-step attack path.</p>
+                        <p class="text-xs text-slate-800"><strong class="font-semibold">Arch:</strong> Deep Q-Network (DQN).</p>
+                        <p class="text-xs text-slate-600 mt-2 italic">**Justification:** Solves the **sequential decision-making** problem based on network feedback.</p>
+                    </div>
+                    <!-- Deliverables -->
+                    <div class="bg-amber-50 p-4 rounded-md border border-amber-200">
+                        <h4 class="font-semibold mb-2 flex items-center text-amber-800"><span class="mr-1">✅</span> Key Milestones</h4>
+                        <ul class="list-disc list-inside text-amber-900 text-sm space-y-1">
+                            <li>Classifier F1 Score > 85%</li>
+                            <li>Fuzzer produces 1k unique payloads</li>
+                            <li>RL Agent Compromise Rate > 70% (Lab)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4 -->
+            <div id="phase4" class="mb-12">
+                <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="bg-amber-500 text-white rounded-full h-8 w-8 flex items-center justify-center mr-3 font-extrabold">4</span>Phase 4: Integration & Continuous Improvement <span class="text-sm font-medium text-slate-500 ml-4">(Months 13+)</span></h3>
+                <div class="bg-white p-6 rounded-xl shadow-xl grid md:grid-cols-4 gap-6">
+                    <div class="bg-slate-100 p-4 rounded-md">
+                        <h4 class="font-semibold text-lg mb-2">Deployment</h4>
+                        <p class="text-slate-600 text-sm">Serve models via lightweight APIs (Flask/FastAPI) in Docker containers for easy integration.</p>
+                    </div>
+                    <div class="bg-slate-100 p-4 rounded-md">
+                        <h4 class="font-semibold text-lg mb-2">System Integration</h4>
+                        <p class="text-slate-600 text-sm">Connect the Classifier and Fuzzer to the Orchestrator, enabling full autonomous cycles in the lab.</p>
+                    </div>
+                    <div class="bg-slate-100 p-4 rounded-md">
+                        <h4 class="font-semibold text-lg mb-2">Retraining Loop</h4>
+                        <p class="text-slate-600 text-sm">Establish a quarterly schedule to retrain models with new data gathered from authorized tests.</p>
+                    </div>
+                    <!-- Deliverables -->
+                    <div class="bg-amber-50 p-4 rounded-md border border-amber-200">
+                        <h4 class="font-semibold mb-2 flex items-center text-amber-800"><span class="mr-1">✅</span> Key Milestones</h4>
+                        <ul class="list-disc list-inside text-amber-900 text-sm space-y-1">
+                            <li>Microservice API deployed (FastAPI)</li>
+                            <li>Full E2E lab test successful</li>
+                            <li>Retraining Pipeline completed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB CONTENT CONTAINER 3: RESOURCES -->
+        <!-- ============================================== -->
+        <div id="resources-tab" class="tab-content hidden">
+            <section id="resources">
+                <h2 class="text-3xl font-bold text-center mb-8">Free Resources, Indian Schemes & Commercial Products</h2>
+                <p class="text-center text-slate-600 mb-8 max-w-4xl mx-auto">This comprehensive list provides free learning resources, Indian government skill schemes, and examples of commercial products to guide your learning and cost-effectively mitigate training expenses.</p>
+
+                <div class="bg-white p-6 rounded-xl shadow-xl">
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 text-sm md:text-base">
+                        <div class="font-bold text-slate-800 text-lg border-b pb-2">Category</div>
+                        <div class="font-bold text-slate-800 text-lg border-b pb-2">Resource/Scheme</div>
+                        <div class="font-bold text-slate-800 text-lg border-b pb-2">Core Learning Objective</div>
+                        <div class="font-bold text-slate-800 text-lg border-b pb-2">Links</div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-4">
+                        <!-- Free Learning -->
+                        <div class="lg:col-span-1 font-semibold text-slate-700 bg-slate-100 p-2 rounded-md border-l-4 border-slate-400">Free Learning</div>
+                        <div class="lg:col-span-1 space-y-3">
+                            <p>Python/ML: NPTEL, Google ML Course</p>
+                            <p>Deep Learning: Fast.ai, Stanford CS229</p>
+                            <p>Cybersecurity: OWASP, PortSwigger</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <p>Master Python OOP, Data Structures, and basic ML algorithms.</p>
+                            <p>Implement PyTorch/TensorFlow from scratch and understand transformer math.</p>
+                            <p>Familiarity with the top 10 attack vectors and manual exploitation techniques.</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <a href="https://nptel.ac.in/" target="_blank" class="text-blue-600 hover:underline">NPTEL</a> | 
+                            <a href="https://course.fast.ai/" target="_blank" class="text-blue-600 hover:underline">Fast.ai</a> |
+                            <a href="https://owasp.org/www-project-top-ten/" target="_blank" class="text-blue-600 hover:underline">OWASP</a>
+                        </div>
+                    </div>
+                    
+                    <div class="w-full h-px bg-slate-200 my-4 lg:col-span-4"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <!-- Indian Schemes -->
+                        <div class="lg:col-span-1 font-semibold text-green-700 bg-green-50 p-2 rounded-md border-l-4 border-green-500">GoI Schemes</div>
+                        <div class="lg:col-span-1 space-y-3">
+                            <p>FutureSkills Prime</p>
+                            <p>SWAYAM/NPTEL</p>
+                            <p>Skill India Mission</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <p>Acquire GoI-recognized certifications in AI/Cybersecurity domains, often at subsidized costs.</p>
+                            <p>Gain university credit/certification for specialized engineering courses.</p>
+                            <p>Access vocational training programs aligned with industry needs.</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <a href="https://futureskillsprime.in/" target="_blank" class="text-blue-600 hover:underline">FSP</a> | 
+                            <a href="https://swayam.gov.in/" target="_blank" class="text-blue-600 hover:underline">SWAYAM</a> |
+                            <a href="https://www.skillindia.gov.in/" target="_blank" class="text-blue-600 hover:underline">Skill India</a>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-px bg-slate-200 my-4 lg:col-span-4"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <!-- Existing Products -->
+                        <div class="lg:col-span-1 font-semibold text-amber-700 bg-amber-50 p-2 rounded-md border-l-4 border-amber-500">Commercial Counterparts</div>
+                        <div class="lg:col-span-1 space-y-3">
+                            <p>SAST: Checkmarx, Fortify</p>
+                            <p>Automated Pen-Testing: Intruder, Synack</p>
+                            <p>Code Analysis: GitHub Copilot/CodeQL</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <p>Understand professional SAST output and vulnerability reporting standards.</p>
+                            <p>Analyze how commercial tools orchestrate recon and exploit discovery.</p>
+                            <p>Learn how to use LLMs/AI to identify code patterns and security flaws in real-time.</p>
+                        </div>
+                        <div class="lg:col-span-1 space-y-3 text-sm">
+                            <p>N/A (Reference)</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB CONTENT CONTAINER 4: COSTS -->
+        <!-- ============================================== -->
+        <div id="costs-tab" class="tab-content hidden">
+            <section id="costs" class="mb-16">
+                <h2 class="text-3xl font-bold text-center mb-8">Total Investment & Key Resources</h2>
+                 <div class="bg-white p-8 rounded-xl shadow-xl">
+                    <p class="text-center text-slate-600 mb-8 max-w-4xl mx-auto">The total investment is primarily driven by the cost of high-performance cloud computing required for training deep learning models. This cost can be minimized by leveraging free tiers and Indian government learning schemes.</p>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div class="chart-container">
+                            <canvas id="costChart"></canvas>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-lg bg-slate-100 shadow-md">
+                                 <h3 class="font-semibold text-xl mb-1">Total Estimated Investment (INR)</h3>
+                                 <p class="text-4xl font-extrabold text-amber-600">₹18,000 - ₹50,000</p>
+                                 <p class="text-sm text-slate-500">Excluding personal computer hardware.</p>
+                            </div>
+                            <div class="p-4 rounded-lg bg-amber-50 shadow-md">
+                                <h4 class="font-semibold text-amber-800">Cost Mitigation Strategy</h4>
+                                <p class="text-sm text-amber-900">Leverage **Google Colab Pro/Pro+** for Phase 3 training (cheaper hourly rate). Prioritize **SWAYAM/NPTEL** courses to offset educational spending.</p>
+                            </div>
+                            <p class="text-slate-600 text-sm">Hover over the chart to see a detailed breakdown of costs and specific INR ranges. Compute time for the three complex models (Transformer, GAN, DQN) is the dominant factor.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- TAB CONTENT CONTAINER 5: FUTURE SCOPE -->
+        <!-- ============================================== -->
+        <div id="future-tab" class="tab-content hidden">
+            <section id="future-scope">
+                <h2 class="text-3xl font-bold text-center mb-8">Future Scope & Ethical Scaling of the AI Bot</h2>
+                <p class="text-center text-slate-600 mb-8 max-w-4xl mx-auto">Once the core agents are operational, the next stage involves ethical scaling, integration with enterprise systems, and exploration of advanced, defensive capabilities.</p>
+
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Ethical Scaling -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-green-600">
+                        <h3 class="font-semibold text-2xl mb-3 text-green-700">1. Ethical Scaling & Governance</h3>
+                        <ul class="list-disc list-inside space-y-3 text-sm text-slate-700">
+                            <li><strong>Formal Vetting:</strong> Integrate with formal compliance frameworks (e.g., ISO 27001, CERT-In guidelines) to ensure legal deployment.</li>
+                              <li><strong>Human-in-the-Loop (HITL):</strong> Implement mandatory human review for all exploit generation and execution decisions.</li>
+                            <li><strong>Detection Evasion Tracking:</strong> Monitor bot activity to ensure it can detect *itself* as a threat, reinforcing defense.</li>
+                        </ul>
+                    </div>
+                        
+                    <!-- Advanced Capabilities -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-amber-500">
+                        <h3 class="font-semibold text-2xl mb-3 text-amber-700">2. Advanced Capabilities</h3>
+                        <ul class="list-disc list-inside space-y-3 text-sm text-slate-700">
+                            <li><strong>Lateral Movement Learning:</strong> Use RL to map and exploit internal network pivots beyond initial compromise.</li>
+                            <li><strong>Zero-Day Prediction:</strong> Train models on code diffs between patch releases to proactively identify emerging vulnerabilities.</li>
+                            <li><strong>Social Engineering:</strong> Use NLP agents to generate highly context-aware phishing simulations in controlled environments.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Industry Impact -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-blue-600">
+                        <h3 class="font-semibold text-2xl mb-3 text-blue-700">3. Industry & Defense Impact</h3>
+                        <ul class="list-disc list-inside space-y-3 text-sm text-slate-700">
+                            <li><strong>Defensive Blue Team Use:</strong> Repurpose the Orchestrator to become a dynamic *threat hunter* that autonomously simulates attacks to test defensive systems.</li>
+                            <li><strong>Automated Patch Generation:</strong> Use the Classifier output to suggest or generate initial security patch code snippets.</li>
+                            <li><strong>Enterprise Integration:</strong> Deploy the entire system as a continuous security validation service within a corporate SDLC pipeline.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="conclusion" class="text-center mt-16">
+                <h2 class="text-3xl font-bold text-center mb-8">Summary & Conclusion</h2>
+                <div class="bg-slate-800 text-white p-8 rounded-xl shadow-xl max-w-4xl mx-auto">
+                    <p class="text-lg text-slate-300 mb-6">Building an offensive AI is a challenge in <strong class="text-amber-400">Data Engineering</strong>, <strong class="text-amber-400">Deep Learning</strong>, and <strong class="text-amber-400">System Integration</strong>. It is an investment in automation, not a magic hack button.</p>
+                    <div class="bg-slate-700 p-6 rounded-md">
+                        <h3 class="font-semibold text-xl mb-2">Discussion Point</h3>
+                        <p class="text-slate-200">Which core model (Classifier, Fuzzer, or RL Orchestrator) is the most crucial starting point for a Minimum Viable Product (MVP)?</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="bg-gradient-to-r from-slate-900 to-slate-800 text-slate-400 mt-16">
+        <div class="container mx-auto px-6 py-4 text-center text-sm">
+            <p>&copy; 2025 Ethical AI Development Roadmap. This document is for educational and authorized research purposes only.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // TAB SWITCHING FUNCTIONALITY (CORE NEW FEATURE)
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            window.showTab = function(tabId) {
+                // 1. Hide all content tabs
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+
+                // 2. Deactivate all buttons
+                tabButtons.forEach(button => {
+                    button.classList.remove('active');
+                });
+
+                // 3. Show the requested tab
+                document.getElementById(tabId).classList.remove('hidden');
+
+                // 4. Activate the corresponding button
+                document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+            };
+
+            // Initialize the default tab
+            showTab('goal-tab');
+
+            // Interactive Attack Chain
+            const attackChainSteps = document.querySelectorAll('.flowchart-step');
+            const roleDetails = document.getElementById('ai-role-details');
+            const aiRoles = {
+                '1': '<strong>Reconnaissance:</strong> Find and categorize targets faster than any human operator.',
+                '2': '<strong>Vulnerability Analysis:</strong> Predict potential zero-day flaws by analyzing patterns in source code.',
+                '3': '<strong>Payload Generation:</strong> Craft novel, evasive input that bypasses traditional signature-based defenses.'
+            };
+            const defaultRoleText = roleDetails.innerHTML;
+
+            attackChainSteps.forEach(step => {
+                step.addEventListener('mouseover', () => {
+                    const stepNum = step.dataset.step;
+                    roleDetails.innerHTML = aiRoles[stepNum];
+                    step.classList.add('highlight');
+                });
+                step.addEventListener('mouseout', () => {
+                    roleDetails.innerHTML = defaultRoleText;
+                    step.classList.remove('highlight');
+                });
+            });
+
+            // Phase 1 Skill Detail Toggle
+            const skillItems = document.querySelectorAll('.skill-item');
+            let activeDetailId = null; 
+
+            skillItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const skillId = item.dataset.skill;
+                    const detailElement = document.getElementById(`detail-${skillId}`);
+
+                    if (activeDetailId === skillId) {
+                        detailElement.classList.add('hidden');
+                        activeDetailId = null;
+                    } else {
+                        if (activeDetailId) {
+                            document.getElementById(`detail-${activeDetailId}`).classList.add('hidden');
+                        }
+                        detailElement.classList.remove('hidden');
+                        activeDetailId = skillId;
+                    }
+                });
+            });
+
+
+            // Cost Breakdown Chart
+            const ctx = document.getElementById('costChart').getContext('2d');
+            const costData = {
+                labels: ['High-Performance Compute (GPU)', 'Optional Learning/Training', 'Lab Infrastructure'],
+                datasets: [{
+                    label: 'Cost Breakdown (INR)',
+                    data: [30000, 15000, 5000],
+                    backgroundColor: [
+                        '#f59e0b',
+                        '#fbbf24',
+                        '#fcd34d'
+                    ],
+                    borderColor: [
+                        '#d97706',
+                        '#f59e0b',
+                        '#fbbf24'
+                    ],
+                    borderWidth: 1,
+                    hoverOffset: 4
+                }]
+            };
+
+            const costNotes = [
+                'Main expense for 4-6 months of cloud GPU use (e.g., Google Colab Pro+, AWS/GCP instances).',
+                'High-quality online courses (Deep Learning Specializations, Coursera, Udemy) and specialized e-books.',
+                'Optional basic monthly access to guided ethical hacking labs (e.g., TryHackMe, Hack The Box).'
+            ];
+
+            const costRanges = ['₹12,000 - ₹30,000', '₹5,000 - ₹15,000', '₹1,000 - ₹5,000'];
+
+            const costChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: costData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#475569'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += costRanges[context.dataIndex];
+                                    return label;
+                                },
+                                afterLabel: function(context) {
+                                    return costNotes[context.dataIndex];
+                                }
+                            },
+                            bodyFont: {
+                                size: 12,
+                            },
+                            padding: 10,
+                            displayColors: false,
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
